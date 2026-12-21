@@ -1,0 +1,13 @@
+/vendor/
+/runtime/
+/runtime.0*
+/.lake/
+__pycache__/
+*.pyc
+*.olean
+*.ilean
+*.aux
+*.out
+*.synctex.gz
+/paper/*.log
+.DS_Store

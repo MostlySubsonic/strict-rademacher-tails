@@ -1,0 +1,372 @@
+def Specification.tailSup : ℝ → ℝ :=
+fun t => sSup {p | ∃ n a, ∑ i, a i ^ 2 = 1 ∧ ↑{ε | t < ∑ i, if ε i = true then a i else -a i}.card / 2 ^ n = p}
+def Specification.target : Prop :=
+Specification.tailSup √2 = 1 / 8 ∧ Specification.tailSup √3 = 1 / 16 ∧ Specification.tailSup 2 = 9 / 256
+def HP.score : {n : ℕ} → (Fin n → ℝ) → (Fin n → Bool) → ℝ :=
+fun {n} a e => ∑ i, if e i = true then a i else -a i
+def HP.tail : {n : ℕ} → (Fin n → ℝ) → ℝ → ℝ :=
+fun {n} a t => ↑{e | t < HP.score a e}.card / 2 ^ n
+def HP.values : ℝ → Set ℝ :=
+fun t => {p | ∃ n a, ∑ i, a i ^ 2 = 1 ∧ HP.tail a t = p}
+def HP.F : ℝ → ℝ :=
+fun t => sSup (HP.values t)
+def HP.Conjecture61 : Prop :=
+HP.F √2 = 1 / 8 ∧ HP.F √3 = 1 / 16 ∧ HP.F 2 = 9 / 256
+def HP.Sorted : List ℝ → Prop :=
+fun a => List.Pairwise (fun x1 x2 => x1 ≥ x2) a ∧ ∀ x ∈ a, 0 ≤ x
+def HP.ScaleBound : ℝ → ℝ → List ℝ → Prop :=
+fun k c a => ∀ (t : ℝ), 0 < t → k * Pilot.energy a ≤ t ^ 2 → Pilot.avg a (Pilot.win t) 0 ≤ c
+def HP.Below : ℕ → ℝ → Prop :=
+fun k c =>
+  ∀ (a : List ℝ),
+    HP.Sorted a →
+      Pilot.energy a = 1 →
+        k + 1 < a.length →
+          (List.take (k + 1) a).sum < √↑k →
+            (∀ (b : List ℝ), b.length < a.length → HP.ScaleBound (↑k) c b) → Pilot.avg a (Pilot.win √↑k) 0 ≤ c
+def HP.Test : ℕ → ℕ → ℕ → Prop :=
+fun k r d => ∀ (a : List ℕ), List.Pairwise (fun x1 x2 => x1 ≥ x2) a → k + 1 < a.length → HP.Pass k r d a
+def HP.Pass : ℕ → ℕ → ℕ → List ℕ → Prop :=
+fun k r d a => d * HP.hits k (HP.normSq a) (HP.cutoff k a) a 0 ≤ r * 2 ^ a.length
+def HP.normSq : List ℕ → ℕ :=
+fun x =>
+  List.brecOn x fun x f =>
+    (match (motive := (x : List ℕ) → List.below x → ℕ) x with
+      | [] => fun x => 0
+      | a :: as => fun x => a ^ 2 + x.1)
+      f
+def HP.cutoff : ℕ → List ℕ → ℕ :=
+fun k a => (List.take (k + 1) a).sum
+def HP.hits : ℕ → ℕ → ℕ → List ℕ → ℤ → ℕ :=
+fun k q p x x_1 =>
+  List.brecOn (motive := fun x => ℤ → ℕ) x
+    (fun x f x_2 =>
+      (match (motive := (x : List ℕ) → ℤ → List.below (motive := fun x => ℤ → ℕ) x → ℕ) x, x_2 with
+        | [], s => fun x => if ↑p < s ∧ ↑(k * q) < s ^ 2 then 1 else 0
+        | a :: as, s => fun x => x.1 (s + ↑a) + x.1 (s - ↑a))
+        f)
+    x_1
+def HP.Easy : List ℝ → List ℝ → ℝ → Prop :=
+fun h a D => 0 < D ∧ (∀ x ∈ a, 0 ≤ x ∧ x ≤ D) ∧ (16 * D ^ 2 ≤ Pilot.energy a ∨ ∀ b ∈ h, 15 * D ≤ 2 * b)
+def HP.StripZone : List ℝ → ℕ → Prop :=
+fun a k => ∃ h xs, a = h ++ xs ∧ h.length = k ∧ HP.Easy h xs (√↑k - h.sum)
+def HP.DeepZone : List ℝ → ℕ → Prop :=
+fun a k => ∃ b h xs, a = b :: h ++ xs ∧ (b :: h).length = k + 4 ∧ 2 * √(Pilot.energy xs) ≤ (b :: h).sum - √↑k - 2 * b
+structure HP.Candidate (k : ℕ) (c : ℝ) (a : List ℝ) : Prop
+number of parameters: 3
+fields:
+  HP.Candidate.sorted : HP.Sorted a
+  HP.Candidate.norm : Pilot.energy a = 1
+  HP.Candidate.long : k + 1 < a.length
+  HP.Candidate.top : (List.take (k + 1) a).sum < √↑k
+  HP.Candidate.shorter : ∀ (b : List ℝ), b.length < a.length → HP.ScaleBound (↑k) c b
+  HP.Candidate.outside : ¬HP.StripZone a k
+  HP.Candidate.shallow : k = 3 ∨ k = 4 → ¬HP.DeepZone a k
+constructor:
+  HP.Candidate.mk {k : ℕ} {c : ℝ} {a : List ℝ} (sorted : HP.Sorted a) (norm : Pilot.energy a = 1)
+    (long : k + 1 < a.length) (top : (List.take (k + 1) a).sum < √↑k)
+    (shorter : ∀ (b : List ℝ), b.length < a.length → HP.ScaleBound (↑k) c b) (outside : ¬HP.StripZone a k)
+    (shallow : k = 3 ∨ k = 4 → ¬HP.DeepZone a k) : HP.Candidate k c a
+def HP.law3 : (ℝ → ℝ) → ℝ :=
+fun f => 3 / 5 * f (1489 / 3750) + 2 / 5 * f ((138 / 100) ^ 2)
+def HP.law4 : (ℝ → ℝ) → ℝ :=
+fun f =>
+  3 / 4 * f (2833931 / 7500000) + 1874 / 10000 * f ((153 / 100) ^ 2) + 4 / 100 * f ((170 / 100) ^ 2) +
+    226 / 10000 * f ((268 / 100) ^ 2)
+def HP.Represents : List ℝ → ((ℝ → ℝ) → ℝ) → Prop :=
+fun a law => ∀ (f : ℝ → ℝ), Pilot.avg a (fun x => f (x ^ 2)) 0 = law f
+def HP.Forest : ℕ → ℝ → ℝ → ℕ → Prop :=
+fun k c cap N => ∀ n ≤ N, HP.Tree k c cap (HP.block cap 1 n) 0 1
+def HP.InCell : HP.Box → ℝ → ℝ → ℝ → List ℝ → Prop :=
+fun b v u cap a =>
+  ∃ head xs, a = head ++ xs ∧ HP.Fits b head ∧ (∀ x ∈ xs, x ≤ cap) ∧ v ≤ Pilot.energy xs ∧ Pilot.energy xs ≤ u
+inductive HP.Tree : ℕ → ℝ → ℝ → HP.Box → ℝ → ℝ → Prop
+number of parameters: 3
+constructors:
+HP.Tree.leaf : ∀ {k : ℕ} {c cap : ℝ} {b : HP.Box} {v u : ℝ},
+  (∀ (a : List ℝ), HP.Candidate k c a → HP.InCell b v u cap a → HP.Leaf (√↑k) c a) → HP.Tree k c cap b v u
+HP.Tree.variance : ∀ {k : ℕ} {c cap : ℝ} {b : HP.Box} {v u w : ℝ},
+  HP.Tree k c cap b v w → HP.Tree k c cap b w u → HP.Tree k c cap b v u
+HP.Tree.bins : ∀ {k : ℕ} {c cap : ℝ} {p s : HP.Box} {l h t v u : ℝ} {n : ℕ},
+  (∀ j ≤ n, HP.Tree k c cap (p ++ HP.block t h j ++ HP.block l t (n - j) ++ s) v u) →
+    HP.Tree k c cap (p ++ HP.block l h n ++ s) v u
+inductive HP.Leaf : ℝ → ℝ → List ℝ → Prop
+number of parameters: 3
+constructors:
+HP.Leaf.harmonic : ∀ {t c : ℝ} {a : List ℝ} (r : ℝ) (terms : List (ℝ × (ℝ → ℝ))),
+  0 ≤ r →
+    48 ≤ r ^ 2 →
+      HP.Harmonics terms →
+        (∀ (x : ℝ), 0 ≤ Pilot.synth terms x) →
+          (∀ (x : ℝ), t < |x| → |x| ≤ r → 1 ≤ Pilot.synth terms x) →
+            HP.Price a terms + 1 / 1000000000 ≤ 2 * c → HP.Leaf t c a
+HP.Leaf.steps : ∀ {t c : ℝ} {a : List ℝ} (head xs : List ℝ) (base : ℝ) (ss : List HP.Step),
+  a = head ++ xs →
+    head ≠ [] →
+      (∀ (x : ℝ), 0 ≤ x → HP.double (HP.rows head (head.sum - t)) x ≤ base + HP.stairs ss x) →
+        (∀ s ∈ ss, 0 ≤ s.height ∧ Pilot.avg xs (Pilot.win s.knot) 0 ≤ s.price) →
+          base + HP.charge ss ≤ 2 * 2 ^ head.length * c → HP.Leaf t c a
+Specification.statement_check : Specification.target = HP.Conjecture61
+'Specification.statement_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+Specification.lower :
+  1 / 8 ≤ Specification.tailSup √2 ∧ 1 / 16 ≤ Specification.tailSup √3 ∧ 9 / 256 ≤ Specification.tailSup 2
+'Specification.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.cube {n : ℕ} (a : Fin n → ℝ) (f : ℝ → ℝ) (x : ℝ) : ∑ e, f (x + HP.score a e) = 2 ^ n * Pilot.avg (List.ofFn a) f x
+'HP.cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.tail_eq {n : ℕ} (a : Fin n → ℝ) (t : ℝ) : HP.tail a t = Pilot.avg (List.ofFn a) (Pilot.win t) 0
+'HP.tail_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.upper_iff (t c : ℝ) : HP.Upper t c ↔ HP.F t ≤ c
+'HP.upper_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.exact_iff : HP.Conjecture61 ↔ HP.Upper (√2) (1 / 8) ∧ HP.Upper (√3) (1 / 16) ∧ HP.Upper 2 (9 / 256)
+'HP.exact_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.intervals (h : HP.Conjecture61) :
+  (∀ (x : ℝ), √2 ≤ x → x < √3 → HP.F x = 1 / 8) ∧ ∀ (x : ℝ), √3 ≤ x → x < 2 → HP.F x = 1 / 16
+'HP.intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.sortedCopy (a : List ℝ) :
+  ∃ b,
+    HP.Sorted b ∧
+      b.length = a.length ∧ Pilot.energy b = Pilot.energy a ∧ ∀ (f : ℝ → ℝ) (x : ℝ), Pilot.avg b f x = Pilot.avg a f x
+'HP.sortedCopy' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.normalize {a : List ℝ} {k c : ℝ} (hc : 0 ≤ c)
+  (ub : ∀ (b : List ℝ), b.length = a.length → Pilot.energy b = 1 → Pilot.avg b (Pilot.win √k) 0 ≤ c) :
+  HP.ScaleBound k c a
+'HP.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.stop (as xs : List ℝ) (k c t : ℝ) (hk : 1 ≤ k) (ht : 0 < t) (he : k * Pilot.energy (as ++ xs) ≤ t ^ 2)
+  (hm : ↑as.length = k + 1) (hp : t ≤ as.sum) (hb : 1 ≤ 2 ^ as.length * c) (ho : HP.Sorted xs)
+  (ih : ∀ (a : List ℝ), a.length < (as ++ xs).length → HP.ScaleBound k c a) : Pilot.avg (as ++ xs) (Pilot.win t) 0 ≤ c
+'HP.stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.reduction : HP.Conjecture61 ↔ HP.Below 2 (1 / 8) ∧ HP.Below 3 (1 / 16) ∧ HP.Below 4 (9 / 256)
+'HP.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.pass_iff (k r d : ℕ) (hd : 0 < d) (a : List ℕ) :
+  HP.Pass k r d a ↔ Pilot.avg (HP.liftNat a) (Pilot.win (HP.level k (HP.normSq a) (HP.cutoff k a))) 0 ≤ ↑r / ↑d
+'HP.pass_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.floorWins (a : List ℝ) (ha : ∀ x ∈ a, 0 ≤ x) (t x : ℝ) :
+  ∃ η,
+    0 < η ∧
+      ∀ (N : ℕ) (y : ℝ),
+        ↑N * x - y + ↑a.length < ↑N * η →
+          Pilot.avg a (Pilot.win t) x ≤ Pilot.avg (HP.liftNat (HP.floors N a)) (Pilot.win (↑N * t)) y
+'HP.floorWins' depends on axioms: [propext, Classical.choice, Quot.sound]
+Specification.exact_reduction : Specification.target ↔ HP.Test 2 1 8 ∧ HP.Test 3 1 16 ∧ HP.Test 4 9 256
+'Specification.exact_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Specification.counterexample_iff :
+  ¬Specification.target ↔
+    (∃ a,
+        List.Pairwise (fun x1 x2 => x1 ≥ x2) a ∧
+          3 < a.length ∧ 2 ^ a.length < 8 * HP.hits 2 (HP.normSq a) (HP.cutoff 2 a) a 0) ∨
+      (∃ a,
+          List.Pairwise (fun x1 x2 => x1 ≥ x2) a ∧
+            4 < a.length ∧ 2 ^ a.length < 16 * HP.hits 3 (HP.normSq a) (HP.cutoff 3 a) a 0) ∨
+        ∃ a,
+          List.Pairwise (fun x1 x2 => x1 ≥ x2) a ∧
+            5 < a.length ∧ 9 * 2 ^ a.length < 256 * HP.hits 4 (HP.normSq a) (HP.cutoff 4 a) a 0
+'Specification.counterexample_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.compare16 : Pilot.Comparison 16 (1 / 512)
+'HP.compare16' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.compensation (b : ℝ) (a xs : List ℝ) (ha : ∀ x ∈ a, 0 ≤ x) (t g : ℝ) (hh : HP.Pairs (b :: a) ((b :: a).sum - t) g)
+  (paying : 2 ^ (b :: a).length * Pilot.avg xs (Pilot.win g) 0 ≤ Pilot.avg xs (Pilot.ge ((b :: a).sum - t - 2 * b)) 0) :
+  2 ^ (b :: a).length * Pilot.avg (b :: a ++ xs) (Pilot.win t) 0 ≤ ↑(b :: a).length + 1
+'HP.compensation' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.covered (b : ℝ) (a xs : List ℝ) (ha : ∀ x ∈ a, 0 ≤ x) (ho : HP.Sorted xs) (len : (b :: a).length ≤ 8) (t g r : ℝ)
+  (hh : HP.Pairs (b :: a) ((b :: a).sum - t) g) (hr : 0 ≤ r) (hr' : (b :: a).sum - t - 2 * b ≤ r) (hg : r ≤ g)
+  (gap : 17 * (Pilot.energy xs + r ^ 2 / 4) ≤ (g - r / 2) ^ 2) :
+  2 ^ (b :: a).length * Pilot.avg (b :: a ++ xs) (Pilot.win t) 0 ≤ ↑(b :: a).length + 1
+'HP.covered' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.pair_separation (a : List ℝ) (b k t : ℝ) (ht : 0 < t) (hb : ∀ u ∈ a, u ≤ b) (he : k * Pilot.energy a ≤ t ^ 2)
+  (hm : a.length = 7 ∧ k = 3 ∨ a.length = 8 ∧ k = 4) : HP.Pairs a (a.sum - t) (7 / 2 * (a.sum - t - 2 * b))
+'HP.pair_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.deep (b : ℝ) (a xs : List ℝ) (ha : ∀ x ∈ a, 0 ≤ x) (ho : HP.Sorted xs) (k t : ℝ) (ht : 0 < t) (hb : ∀ u ∈ a, u ≤ b)
+  (hm : (b :: a).length = 7 ∧ k = 3 ∨ (b :: a).length = 8 ∧ k = 4) (he : k * Pilot.energy (b :: a ++ xs) ≤ t ^ 2)
+  (hr : 2 * √(Pilot.energy xs) ≤ (b :: a).sum - t - 2 * b) :
+  2 ^ (b :: a).length * Pilot.avg (b :: a ++ xs) (Pilot.win t) 0 ≤ ↑(b :: a).length + 1
+'HP.deep' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.moment (xs : List ℝ) (n : ℕ) : Pilot.avg xs (fun x => x ^ (2 * n)) 0 ≤ ↑(HP.oddFactor n) * Pilot.energy xs ^ n
+'HP.moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.remote (xs : List ℝ) (r : ℝ) (he : Pilot.energy xs = 1) (hr : 0 ≤ r) (hs : 48 ≤ r ^ 2) :
+  Pilot.avg xs (Pilot.both r) 0 ≤ 1 / 1000000000
+'HP.remote' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.harmonic_bound (xs : List ℝ) (t r c : ℝ) (he : Pilot.energy xs = 1) (ht : 0 ≤ t) (hr : 0 ≤ r) (hs : 48 ≤ r ^ 2)
+  (terms : List (ℝ × (ℝ → ℝ))) (h : HP.Harmonics terms) (pos : ∀ (x : ℝ), 0 ≤ Pilot.synth terms x)
+  (band : ∀ (x : ℝ), t < |x| → |x| ≤ r → 1 ≤ Pilot.synth terms x)
+  (budget : HP.Price xs terms + 1 / 1000000000 ≤ 2 * c) : Pilot.avg xs (Pilot.win t) 0 ≤ c
+'HP.harmonic_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.capMoments (a : List ℝ) (e : Pilot.energy a = 1) (cap : ∀ x ∈ a, 3 * x ^ 2 ≤ 1) :
+  3 * Pilot.avg a (fun x => x ^ 6) 0 + 66 ≤ 37 * Pilot.avg a (fun x => x ^ 4) 0
+'HP.capMoments' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.negative_controls (a : List ℝ) (e : Pilot.energy a = 1) (cap : ∀ x ∈ a, 3 * x ^ 2 ≤ 1) :
+  ¬HP.Represents a HP.law3 ∧ ¬HP.Represents a HP.law4
+'HP.negative_controls' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.binSplit (p s : HP.Box) (n : ℕ) (l h t : ℝ) (a : List ℝ) (ha : HP.Fits (p ++ HP.block l h n ++ s) a)
+  (ho : List.Pairwise (fun x1 x2 => x1 ≥ x2) a) : ∃ j ≤ n, HP.Fits (p ++ HP.block t h j ++ HP.block l t (n - j) ++ s) a
+'HP.binSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.roots (a : List ℝ) (ho : HP.Sorted a) (he : Pilot.energy a = 1) (cap : ℝ) (N : ℕ) (hc : 0 ≤ cap)
+  (hn : 1 < (↑N + 1) * cap ^ 2) : ∃ n ≤ N, HP.InCell (HP.block cap 1 n) 0 1 cap a
+'HP.roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.match_five (xs : List ℝ) (a b c d e : ℝ) (h : 0 ≤ 2 * a + 2 * b + c + d + e) :
+  Pilot.avg xs (Pilot.win a) 0 + Pilot.avg xs (Pilot.win b) 0 + Pilot.avg xs (Pilot.win c) 0 +
+        Pilot.avg xs (Pilot.win d) 0 +
+      Pilot.avg xs (Pilot.win e) 0 ≤
+    4
+'HP.match_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.conditional (head xs : List ℝ) (t c base : ℝ) (ss : List HP.Step)
+  (point : ∀ (x : ℝ), 0 ≤ x → HP.double (HP.rows head (head.sum - t)) x ≤ base + HP.stairs ss x)
+  (valid : ∀ s ∈ ss, 0 ≤ s.height ∧ Pilot.avg xs (Pilot.win s.knot) 0 ≤ s.price)
+  (budget : base + HP.charge ss ≤ 2 * 2 ^ head.length * c) : Pilot.avg (head ++ xs) (Pilot.win t) 0 ≤ c
+'HP.conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.central (a : List ℝ) (ha : ∀ b ∈ a, 0 ≤ b ∧ b ≤ 1) : 1 / (4 * Pilot.energy a + 2) ≤ Pilot.avg a HP.center 0
+'HP.central' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.stripScaled (h a : List ℝ) (t : ℝ) (hl : h.length ≤ 4) (hp : ∀ x ∈ h, 0 ≤ x)
+  (hc : ↑h.length * Pilot.energy (h ++ a) ≤ t ^ 2) (easy : HP.Easy h a (t - h.sum)) :
+  2 ^ (h.length + 1) * Pilot.avg (h ++ a) (Pilot.win t) 0 ≤ 1
+'HP.stripScaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.residual (k : ℕ) (c : ℝ) (hk : 1 ≤ k) (hk' : k ≤ 4) (min : 1 ≤ 2 ^ (k + 1) * c)
+  (min' : k = 3 ∨ k = 4 → ↑k + 5 ≤ 2 ^ (k + 4) * c)
+  (needed : ∀ (a : List ℝ), HP.Candidate k c a → Pilot.avg a (Pilot.win √↑k) 0 ≤ c) : HP.Below k c
+'HP.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.leaf_sound {t c : ℝ} {a : List ℝ} (ht : 0 ≤ t) (he : Pilot.energy a = 1) (h : HP.Leaf t c a) :
+  Pilot.avg a (Pilot.win t) 0 ≤ c
+'HP.leaf_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.tree_sound {k : ℕ} {c cap v u : ℝ} {b : HP.Box} (tree : HP.Tree k c cap b v u) (a : List ℝ)
+  (cand : HP.Candidate k c a) (cell : HP.InCell b v u cap a) : Pilot.avg a (Pilot.win √↑k) 0 ≤ c
+'HP.tree_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.forest_sound {k N : ℕ} {c cap : ℝ} (hk : 1 ≤ k) (hk' : k ≤ 4) (min : 1 ≤ 2 ^ (k + 1) * c)
+  (min' : k = 3 ∨ k = 4 → ↑k + 5 ≤ 2 ^ (k + 4) * c) (hc : 0 ≤ cap) (hn : 1 < (↑N + 1) * cap ^ 2)
+  (proof : HP.Forest k c cap N) : HP.Below k c
+'HP.forest_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.from_forests (first : HP.Forest 2 (1 / 8) (160 / 1000) 39) (second : HP.Forest 3 (1 / 16) (105 / 1000) 90)
+  (third : HP.Forest 4 (9 / 256) (105 / 1000) 90) : HP.F √2 = 1 / 8 ∧ HP.F √3 = 1 / 16 ∧ HP.F 2 = 9 / 256
+'HP.from_forests' depends on axioms: [propext, Classical.choice, Quot.sound]
+def HP.Signed.Has : HP.Signed → ℝ → Prop :=
+fun u x => 0 ≤ u.pos ∧ 0 ≤ u.neg ∧ 0 ≤ u.floor ∧ x ≤ u.pos ∧ -x ≤ u.neg ∧ u.floor ≤ |x|
+def HP.Signed.join : HP.Signed → HP.Signed → HP.Signed :=
+fun u v =>
+  { pos := max (u.pos * v.pos) (u.neg * v.neg), neg := max (u.pos * v.neg) (u.neg * v.pos), floor := u.floor * v.floor }
+def HP.Signed.cost : HP.Signed → ℝ → ℝ :=
+fun s w => if 0 ≤ w then w * if s.pos = 0 then -s.floor else s.pos else -w * if s.neg = 0 then -s.floor else s.neg
+def HP.NormalInput : (ℝ → ℝ) → Prop :=
+fun Q => ∀ (a : List ℝ), Pilot.energy a ≤ 1 → ∀ (t : ℝ), 0 ≤ t → Pilot.avg a (Pilot.win t) 0 ≤ 159 / 50 * Q t
+def HP.CentralInput : Prop :=
+∀ (a : List ℝ),
+  Pilot.energy a = 1 →
+    ∀ (t : ℝ),
+      0 < t →
+        (7 * t ^ 2 ≤ 1 → 1 / 4 ≤ Pilot.avg a (Pilot.ge t) 0) ∧
+          (5 * t ^ 2 ≤ 1 → 29 / 128 ≤ Pilot.avg a (Pilot.ge t) 0) ∧
+            (3 * t ^ 2 ≤ 1 → 3 / 16 ≤ Pilot.avg a (Pilot.ge t) 0) ∧
+              (3 * t ^ 2 ≤ 2 → 1 / 8 ≤ Pilot.avg a (Pilot.ge t) 0) ∧ (t ≤ 1 → 7 / 64 ≤ Pilot.avg a (Pilot.ge t) 0)
+HP.signed_join {x y : ℝ} {u v : HP.Signed} (hx : u.Has x) (hy : v.Has y) : (u.join v).Has (x * y)
+'HP.signed_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.signed_all (xs : List ℝ) (f : ℝ → HP.Signed) (g : ℝ → ℝ) (h : ∀ x ∈ xs, (f x).Has (g x)) :
+  (HP.assemble f xs).Has (Pilot.prod xs g)
+'HP.signed_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.signed_cost {s : HP.Signed} {x : ℝ} (h : s.Has x) (w : ℝ) : w * x ≤ s.cost w
+'HP.signed_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.harmonic_signed (xs : List ℝ) (t r c : ℝ) (he : Pilot.energy xs = 1) (ht : 0 ≤ t) (hr : 0 ≤ r) (hs : 48 ≤ r ^ 2)
+  (terms : List (ℝ × (ℝ → ℝ))) (h : HP.Harmonics terms) (pos : ∀ (x : ℝ), 0 ≤ Pilot.synth terms x)
+  (band : ∀ (x : ℝ), t < |x| → |x| ≤ r → 1 ≤ Pilot.synth terms x) (bound : ℝ × (ℝ → ℝ) → HP.Signed)
+  (valid : ∀ p ∈ terms, (bound p).Has (Pilot.prod xs p.2))
+  (budget : (List.map (fun p => (bound p).cost p.1) terms).sum + 1 / 1000000000 ≤ 2 * c) :
+  Pilot.avg xs (Pilot.win t) 0 ≤ c
+'HP.harmonic_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.interpolate {l r x y goal M : ℝ} (m : 0 ≤ M) (a : goal + M / 8 ≤ l) (b : goal + M / 8 ≤ r) (h : 0 ≤ x) (u : x ≤ 1)
+  (err : (1 - x) * l + x * r - M * x * (1 - x) / 2 ≤ y) : goal ≤ y
+'HP.interpolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.affine (xs : List ℝ) (f : ℝ → ℝ) (n : ℕ) (B u s : ℝ) (hs : 0 ≤ s) (hu : Pilot.energy xs ≤ u)
+  (point : ∀ (x : ℝ), f x ≤ B - s * (↑(HP.oddFactor n) * u ^ n) + s * x ^ (2 * n)) : Pilot.avg xs f 0 ≤ B
+'HP.affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.moment_rows (head xs : List ℝ) (t c u s : ℝ) (n : ℕ) (hs : 0 ≤ s) (hu : Pilot.energy xs ≤ u)
+  (point :
+    ∀ (x : ℝ),
+      0 ≤ x →
+        HP.double (HP.rows head (head.sum - t)) x ≤
+          2 * 2 ^ head.length * c - s * (↑(HP.oddFactor n) * u ^ n) + s * x ^ (2 * n)) :
+  Pilot.avg (head ++ xs) (Pilot.win t) 0 ≤ c
+'HP.moment_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.window_avg (xs : List ℝ) (a : ℝ) (ha : 0 < a) : Pilot.avg xs (HP.window a) 0 + 2 * Pilot.avg xs (Pilot.ge a) 0 = 1
+'HP.window_avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.joint_iff (xs : List ℝ) (a h c : ℝ) (ha : 0 < a) :
+  Pilot.avg xs (HP.joint a h c) 0 ≤ c ↔ Pilot.avg xs (Pilot.win h) 0 ≤ c * Pilot.avg xs (Pilot.ge a) 0
+'HP.joint_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.joint_majorant (xs : List ℝ) (a h c r e : ℝ) (ha : 0 < a) (ts : List (ℝ × (ℝ → ℝ))) (fe : HP.Harmonics ts)
+  (point : ∀ (x : ℝ), HP.joint a h c x ≤ Pilot.synth ts x + Pilot.both r x)
+  (remoteCost : Pilot.avg xs (Pilot.both r) 0 ≤ e) (sum : HP.Price xs ts + e ≤ c) :
+  Pilot.avg xs (Pilot.win h) 0 ≤ c * Pilot.avg xs (Pilot.ge a) 0
+'HP.joint_majorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.scalar_price (Q : ℝ → ℝ) (gauss : HP.NormalInput Q) (tom : Pilot.Comparison 1 (1 / 4))
+  (s2 : Pilot.Comparison 2 (1 / 8)) (xs : List ℝ) (e : Pilot.energy xs = 1) (k c t : ℝ) (ih : HP.ScaleBound k c xs)
+  (ht : 0 < t) :
+  Pilot.avg xs (Pilot.win t) 0 ≤ 159 / 50 * Q t ∧
+    (1 ≤ t ^ 2 → Pilot.avg xs (Pilot.win t) 0 ≤ 1 / 4) ∧
+      (2 ≤ t ^ 2 → Pilot.avg xs (Pilot.win t) 0 ≤ 1 / 8) ∧ (k ≤ t ^ 2 → Pilot.avg xs (Pilot.win t) 0 ≤ c)
+'HP.scalar_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.small_loss (lower : HP.CentralInput) (xs : List ℝ) (e : Pilot.energy xs = 1) (a : ℝ) (ha : 0 < a) (hu : a ≤ 1 / 4) :
+  1 / 4 ≤ Pilot.avg xs (Pilot.ge a) 0 ∧ Pilot.avg xs (Pilot.ge a) 0 ≤ 1 / 2
+'HP.small_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.score_difference {n : ℕ} (x u : Fin n → ℝ) (e : Fin n → Bool) :
+  HP.score (fun i => x i - u i) e = HP.score x e - HP.score u e
+'HP.score_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.sum_zero {n : ℕ} (x : Fin n → ℝ) (f : ℝ → ℝ) : ∑ e, f (HP.score x e) = 2 ^ n * Pilot.avg (List.ofFn x) f 0
+'HP.sum_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.error_price (Q : ℝ → ℝ) (input : HP.NormalInput Q) (a : List ℝ) (s t : ℝ) (hs : 0 < s) (ht : 0 ≤ t)
+  (ev : s ^ 2 * Pilot.energy a ≤ 1) : Pilot.avg a (Pilot.win t) 0 ≤ 159 / 50 * Q (s * t)
+'HP.error_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.projection {n : ℕ} (x u : Fin n → ℝ) (Q : ℝ → ℝ) (input : HP.NormalInput Q) (s t h c : ℝ) (hs : 0 < s) (hh : h ≤ t)
+  (dist : s ^ 2 * ∑ i, (x i - u i) ^ 2 ≤ 1)
+  (high :
+    (∑ e, if h < HP.score u e then Pilot.win t (HP.score x e) else 0) ≤ 2 ^ n * (c - 159 / 50 * Q (s * (t - h)))) :
+  HP.tail x t ≤ c
+'HP.projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+inductive HP.LowRows : List ℝ → ℝ → List ℝ → Prop
+number of parameters: 0
+constructors:
+HP.LowRows.done : ∀ {d t : ℝ}, t ≤ -d → HP.LowRows [] d [t]
+HP.LowRows.fork : ∀ {a d : ℝ} {as l r : List ℝ},
+  HP.LowRows as d l → HP.LowRows as (d - 2 * a) r → HP.LowRows (a :: as) d (l ++ r)
+def HP.knot : List ℝ → ℝ → Prop :=
+fun ts y => y = 0 ∨ 0 ≤ y ∧ y ∈ ts
+def HP.afterRows : List ℝ → ℝ → ℝ :=
+fun ts y => (List.map (fun t => (if t ≤ y then 1 else 0) + Pilot.win t (-y)) ts).sum
+def HP.rightStairs : List HP.Step → ℝ → ℝ :=
+fun x x_1 =>
+  List.brecOn (motive := fun x => ℝ → ℝ) x
+    (fun x f x_2 =>
+      (match (motive := (x : List HP.Step) → ℝ → List.below (motive := fun x => ℝ → ℝ) x → ℝ) x, x_2 with
+        | [], x => fun x => 0
+        | s :: ss, y => fun x => (if s.knot ≤ y then s.height else 0) + x.1 y)
+        f)
+    x_1
+HP.lowRows_le {as ts : List ℝ} {d : ℝ} (h : HP.LowRows as d ts) (x : ℝ) : HP.rows as d x ≤ HP.atRows ts x
+'HP.lowRows_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.price_sum (xs ts : List ℝ) (p : ℝ → ℝ) (hp : ∀ t ∈ ts, Pilot.avg xs (Pilot.win t) 0 ≤ p t) :
+  Pilot.avg xs (HP.atRows ts) 0 ≤ (List.map p ts).sum
+'HP.price_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.scalar_rows (as xs ts : List ℝ) (t c : ℝ) (p : ℝ → ℝ) (h : HP.LowRows as (as.sum - t) ts)
+  (hp : ∀ x ∈ ts, Pilot.avg xs (Pilot.win x) 0 ≤ p x) (budget : (List.map p ts).sum ≤ 2 ^ as.length * c) :
+  Pilot.avg (as ++ xs) (Pilot.win t) 0 ≤ c
+'HP.scalar_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.preceding (ts : List ℝ) {x : ℝ} (hx : 0 < x) : ∃ y, HP.knot ts y ∧ 0 ≤ y ∧ y < x ∧ ∀ t ∈ ts, t < x → t ≤ y
+'HP.preceding' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.knot_le (ts : List ℝ) {x y : ℝ} (h : y < x) (left : ∀ t ∈ ts, t < x → t ≤ y) :
+  HP.double (HP.atRows ts) x ≤ HP.afterRows ts y
+'HP.knot_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.knot_envelope (as ts : List ℝ) (d : ℝ) (g : ℝ → ℝ) (h : HP.LowRows as d ts) (zero : HP.double (HP.atRows ts) 0 ≤ g 0)
+  (prices : ∀ (y : ℝ), HP.knot ts y → ∀ (x : ℝ), y < x → HP.afterRows ts y ≤ g x) (x : ℝ) :
+  0 ≤ x → HP.double (HP.rows as d) x ≤ g x
+'HP.knot_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.step_right (ss : List HP.Step) {x y : ℝ} (h : y < x) (ok : ∀ s ∈ ss, 0 ≤ s.height) :
+  HP.rightStairs ss y ≤ HP.stairs ss x
+'HP.step_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.finite_staircase (as xs ts : List ℝ) (t c b : ℝ) (ss : List HP.Step) (h : HP.LowRows as (as.sum - t) ts)
+  (zero : HP.double (HP.atRows ts) 0 ≤ b + HP.stairs ss 0)
+  (knots : ∀ (y : ℝ), HP.knot ts y → HP.afterRows ts y ≤ b + HP.rightStairs ss y)
+  (valid : ∀ s ∈ ss, 0 ≤ s.height ∧ Pilot.avg xs (Pilot.win s.knot) 0 ≤ s.price)
+  (budget : b + HP.charge ss ≤ 2 * 2 ^ as.length * c) : Pilot.avg (as ++ xs) (Pilot.win t) 0 ≤ c
+'HP.finite_staircase' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.finite_moment (as xs ts : List ℝ) (t c u s : ℝ) (n : ℕ) (h : HP.LowRows as (as.sum - t) ts) (hs : 0 ≤ s)
+  (hu : Pilot.energy xs ≤ u)
+  (zero : HP.double (HP.atRows ts) 0 ≤ 2 * 2 ^ as.length * c - s * (↑(HP.oddFactor n) * u ^ n) + s * 0 ^ (2 * n))
+  (knots :
+    ∀ (y : ℝ),
+      HP.knot ts y → HP.afterRows ts y ≤ 2 * 2 ^ as.length * c - s * (↑(HP.oddFactor n) * u ^ n) + s * y ^ (2 * n)) :
+  Pilot.avg (as ++ xs) (Pilot.win t) 0 ≤ c
+'HP.finite_moment' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,6 @@
+160 bits k = 2 byte-identical 9405068 bytes 9e363d5e87c78ffebc1b0eef119d7fe99ee33b895ca013196c25e02acc170c61 pair charges=38587 negative L=32706 U=0=0 affected=0
+160 bits k = 3 byte-identical 253920200 bytes 8ac848bf2841c047c688c62e9dd2c44fd70e77dac289fd9ad84fe1deb4271be3 pair charges=770230 negative L=624633 U=0=0 affected=0
+160 bits k = 4 byte-identical 142392112 bytes 6cde3eaf6d63b0fe0b0a45451fb7599780bc95702d98ae04afff9f1a3ff28770 pair charges=420477 negative L=224192 U=0=0 affected=0
+224 bits k = 2 byte-identical 9405068 bytes 9e363d5e87c78ffebc1b0eef119d7fe99ee33b895ca013196c25e02acc170c61 pair charges=38587 negative L=32706 U=0=0 affected=0
+224 bits k = 3 byte-identical 253920200 bytes 8ac848bf2841c047c688c62e9dd2c44fd70e77dac289fd9ad84fe1deb4271be3 pair charges=770230 negative L=624633 U=0=0 affected=0
+224 bits k = 4 byte-identical 142392112 bytes 6cde3eaf6d63b0fe0b0a45451fb7599780bc95702d98ae04afff9f1a3ff28770 pair charges=420477 negative L=224192 U=0=0 affected=0

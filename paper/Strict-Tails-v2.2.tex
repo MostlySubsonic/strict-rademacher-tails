@@ -1,0 +1,432 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1.03in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,allcolors=blue,pdftitle={Sharp strict tails of Rademacher sums by simultaneous induction},pdfauthor={Connor Nichols}]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem*{corollary}{Corollary}
+\newcommand{\releaseURL}{\url{https://github.com/MostlySubsonic/strict-rademacher-tails/releases/tag/v2.2}}
+
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\sg}{\sigma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Ga}{\overline\Phi}
+\newcommand{\bd}{B}
+\newcommand{\T}{\sqrt{k}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\RR}{\mathbb R}
+\title{\bfseries Sharp strict tails of Rademacher sums\\ by simultaneous induction}
+\author{Connor Nichols\\[3pt]\normalsize Independent researcher, Boulder, Colorado, USA\\
+\normalsize\texttt{connornichols@pm.me}\quad
+\normalsize\href{https://orcid.org/0009-0009-0445-5006}{ORCID 0009-0009-0445-5006}}
+\date{Preprint, version 2.2 \quad 20 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For normalized finite Rademacher sums the optimal strict upper tail is $1/8$ on $[\sqrt2,\sqrt3)$, $1/16$ on $[\sqrt3,2)$ and $9/256$ on $[2,3/\sqrt2)$. We give a computer-assisted proof. Choosing a shortest counterexample across all three endpoints allows us to append three signs to a common remainder and charge three gains to one loss. A second device converts forbidden neighborhoods of integer directions into bounds on whole bands of the characteristic function. The calculation uses 135 cosine polynomials. All subdivisions are generated during verification, and the number of unexposed coefficients is unrestricted.
+\end{abstract}
+\noindent\small\textbf{Research disclosure.} AI systems generated the proof and verification code under the author's direction. The result has undergone computational checks and an independent AI audit of an earlier version. There has been no human mathematical audit or peer review. See Section~7 for the verification scope and contributions.\par\normalsize
+\noindent\textbf{Keywords.} Rademacher sums, sharp tail bounds, concentration inequalities, computer-assisted proof.
+
+\section{The result}
+Let $(\eps_i)$ be independent uniform signs. With a fixed real coefficient list $a$ put
+\[
+ X_a=\sum_{i=1}^n a_i\eps_i,\qquad
+ F(t)=\sup_{n\ge1,\,\|a\|_2=1}\PP(X_a>t).
+\]
+Keller and Klein \cite[Problem 9.1]{KK} ask for $F$ on the real line. We address Problem 1 and Conjecture 6.1 of Hollom and Portier \cite[\S6]{HP}, using the journal numbering. A sign choice at the threshold always loses.
+
+\begin{theorem}\label{main}
+For arbitrary finite lists,
+\[
+ F(t)=\begin{cases}
+ 1/8 & \sqrt2\le t<\sqrt3,\\
+ 1/16 & \sqrt3\le t<2,\\
+ 9/256 & t=2.
+ \end{cases}
+\]
+\end{theorem}
+
+Lowther \cite[Conjectures 5 and 7, Lemma 6]{LowC} gives the equivalent formulation in terms of central probabilities, the witnesses and the reduction by monotonicity. Indeed, by symmetry $\PP(|X_a|\le t)=1-2\PP(X_a>t)$ for $t\ge0$. Three and four equal positive coefficients win on the all-positive pattern throughout the first and second intervals, respectively. Eight equal coefficients attain the third value throughout a longer interval.
+
+\begin{corollary}[Plateau conjectured by Lowther {\cite[Conjecture 5]{LowC}}]
+For $2\le t<3/\sqrt2$ one has $F(t)=9/256$.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{main}, $F(t)\le F(2)=9/256$. With eight equal coefficients, the all-positive pattern and the eight patterns with one minus give values at least $6/\sqrt8=3/\sqrt2$. Two or more minuses give at most $4/\sqrt8<2$. At the right endpoint the eight one-minus patterns become ties.
+\end{proof}
+
+It remains to prove the three upper bounds in Theorem~\ref{main}. Write
+\[
+ k\in\{2,3,4\},\quad T=\sqrt k,\quad
+ (C_2,C_3,C_4)=(1/8,1/16,9/256),\quad C=C_k.
+\]
+Another equality case at $\sqrt3$ is seven equal weights, with eight wins out of $128$. All these examples extend to lists of arbitrary finite length. In fact, if a unit vector has a finite set of winning patterns with minimum surplus $\delta>0$, an extension by zeros followed by any unit-vector perturbation of $\ell^1$ norm less than $\delta$ preserves every win. At an optimizer the theorem then forces equality. This gives families of extremizers without asserting uniqueness.
+
+The witnesses do not justify a general reduction to equal weights. Pinelis \cite[Proposition 1]{Pin} disproved the corresponding conjecture for inclusive tails. Edelman \cite{Ed} claimed an equal-weight rule in version~1 and changed to mid-quantiles in version~2. Pinelis \cite{Com} discusses the counterexample to the first claim and objections to the revised proof.
+
+\paragraph{Induction.}
+Suppose a strict violation exists and choose one of least length \emph{over all three endpoints}. By sign symmetry take absolute values, then order the coefficients nonincreasingly. Zeros may be dropped or used to pad a head for notation. Let $S_m=\sum_{i\le m}a_i$, $V_m=1-\sum_{i\le m}a_i^2$. In row units a head of length $m$ has budget $2^m C$. Its row indexed by a minus set $I$ wins if the remaining sum exceeds
+\[
+ t_I=T-S_m+2\sum_{i\in I}a_i .
+\]
+Every row uses the same remaining coefficients. The inequalities below allow auxiliary sums on shorter lists, always tested on all their sign patterns. We first bound the first $k+1$ coefficients. For $k=3,4$ we then rule out a winning singleton at the largest coefficient of a $(k+4)$-term head. These restrictions feed both the direct counts and the Fourier estimates in the final calculation.
+
+\paragraph{Inputs and attribution.}
+For a unit-variance Rademacher sum $Y$, symmetry gives $\PP(Y>0)\le1/2$. We use Keller and Klein \cite[Theorem 1.2]{KK} in the form $\PP(Y>1)\le1/4$. Bentkus and Dzindzalieta \cite[Theorem 1.1]{BD} give
+\begin{equation}\label{normal}
+ \PP(Y>z)\le \PP(Y\ge z)\le \frac{\Ga(z)}{4\Ga(\sqrt2)}
+ <3.18\,\Ga(z)=:\bd(z),\qquad z\ge0,
+\end{equation}
+where $\Ga$ is the standard normal upper tail. The rounding follows from $2(3.18)\operatorname{erfc}(1)>1$, checked with interval arithmetic. We also use the inclusive lower bounds in \cite[Theorem 1.3]{HP}, recorded in Section~\ref{loss}. These are the three external probability inputs. For sources with both a journal and a preprint link below, section and theorem numbers refer to the linked preprint.
+
+For a shorter sum of positive variance $v$ at threshold $t\ge0$, put $z=t/\sqrt v$. Denote by $U(z)$ the minimum of $\bd(z)$, $1/2$, $1/4$ if $z\ge1$, and $C_i$ for $i\in\{2,3,4\}$ with $z\ge\sqrt i$. This bounds the strict probability by minimality. A negative threshold may be charged one. With zero variance test $0>t$ directly. We also use $\PP(Y>z)\le e^{-z^2/2}$ at unit variance by $\cosh x\le e^{x^2/2}$ and exponential Markov.
+\paragraph{Earlier bounds at $\sqrt2$.}
+Barritz \cite{Bar} used partition averaging and matching in September 2026 to treat $a_8^2\ge23/200$. His October revision, posted on Hexagon in December, gives a written proof of $\PP(X_a>\sqrt2)<1597/12800$ for $a_8^2\ge43/400$ (Theorem~8.1) and uses numerical quadrature with error bounds to obtain $\PP(X_a\ge\sqrt2)<31/250$ for $a_1\le6/25$ (Theorem~9.1). His Theorems~2.1--2.2 give the $1/8$ bound for $a_3\ge41/100$ or for $a_3\ge2/5$ with $a_1+a_2+a_3-a_4\ge\sqrt2$, under stated analytic and certificate assumptions. For $a_8\ge3/10$, Section~10 reports the conditional estimate $\PP(X_a>\sqrt2)<31999/256000$ from a separate cover. Its inclusive analogue requires positive variance after the eighth term. We use his compensation and matching ideas below. None of his numerical checks or covers is a premise here.
+
+\section{Stopping with a shifted head}\label{stop}
+Keller and Klein \cite[\S5, Lemma 5.2 and Claim 5.3]{KK} control the variance spent before a crossing. In his treatment of their argument at threshold one, Lowther \cite[(8)--(10)]{LowT} reflects the continuation of the all-positive row and subtracts the stopped value from both leading coefficients. Here the head surplus $d$ is the stopping level. We shift all $k+1$ leading coefficients by the same amount $y$ and compare at threshold $T-ky$.
+
+\begin{lemma}
+A shortest violation has $n>k+1$ and $S_{k+1}<T$.
+\end{lemma}
+\begin{proof}
+For $n\le k$ there is no win by Cauchy--Schwarz. For $n=k+1$ only the all-positive row can win, and $K=2^{k+1}C\ge1$. Suppose now that the first $m=k+1$ entries have sum $T+d$ with $d\ge0$. Each entry in this head is at least $d$, since the other $k$ sum to at most $T$. Let $Y$ denote the remaining sum and $a(I)=\sum_{i\in I}a_i$. For the head signs with minus set $I$, a win requires $Y>2a(I)-d$. By symmetry replace only the empty row by $\ind_{\{-Y>-d\}}$. Its expectation is unchanged. The resulting sum of indicators must have expectation at most $K$.
+
+Expose $Y$ in decreasing order of coefficient. Stop at the first \emph{nonempty} prefix with value $y\ge d$. If there is none, the nonempty rows all miss. On a hit let $s$ be the squared norm spent, $b$ the last coefficient and $Z$ the rest. Then $0\le y-d\le b$ and
+\[
+ s\ge b\sum_{\rm exposed}a_i\ge by\ge y(y-d).
+\]
+In particular $T-ky>0$. Otherwise $y\ge1/T$. If $d>1/T$ then $S_m>T+1/T>\sqrt m$, impossible. For $d\le1/T$ use $s\le1-(T+d)^2/(k+1)$ and
+\[
+ \frac1T\left(\frac1T-d\right)-1+\frac{(T+d)^2}{k+1}
+ =\frac{1}{k(k+1)}+\frac{(k-1)d}{T(k+1)}+\frac{d^2}{k+1}>0.
+\]
+Conditionally on this prefix the unused signs are fresh. Form a shorter auxiliary list with head $a_i-y$ and tail $Z$. Its squared norm is
+\[
+ 1-s-2y(T+d)+(k+1)y^2\le (T-ky)^2/k .
+\]
+At threshold $T-ky$ its row $I$ requires
+$Z>y-d+2a(I)-2|I|y$.
+For $I\ne\varnothing$ this is implied by the original conditional win. For the empty row the auxiliary probability $\PP(Z>y-d)$ equals the reflected probability $\PP(-y-Z>-d)$. Thus the conditional sum is at most $K$ by minimality, including when the auxiliary norm vanishes. Averaging proves the claim. The shifted lists are comparison objects. The coefficients of $X_a$ stay fixed.
+\end{proof}
+
+\section{A central interval and leading sums}\label{central}
+For $n\ge2$ and $|a_i|\le1$, the central bound in terms of length is classical. With $h=\lfloor n/2\rfloor$, apply Dzindzalieta, Ju\v{s}kevi\v{c}ius and \v{S}ileikis \cite[Theorem 1.1]{DJS} at $x>1$ and let $x\downarrow1$. The comparison walk then has $2h$ steps and its upper tail starts at two. By symmetry the resulting lower bound for $\PP(|S|\le1)$ is its mass at zero, $4^{-h}\binom{2h}{h}$.
+
+Equivalently, apply Kleitman's diameter theorem \cite{Kleitman} in the two parity cases of \cite[Theorem 1.1]{HKP}. The matrix argument below specializes the spectral proof of Huang, Klurman and Pohoata \cite[\S2]{HKP} to diameter $n-2$, including the parity-dependent entry at distance $n$. The additional step here is to merge coefficients at random and apply Jensen's inequality to replace the length by the squared norm.
+
+\begin{lemma}\label{window}
+If all coefficients of $S$ have absolute value at most one and their squared sum is $q$, then
+\begin{equation}\label{centre}
+ \PP(|S|\le1)\ge(1+8q)^{-1/2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+First suppose that $n\ge2$ nonzero entries remain. Two vertices with $S>1$ cannot be at distance $n$ or $n-1$, since their values would sum to at most two. On the sign cube take the symmetric matrix with entries one at distance $n-1$, $c$ at distance $n$, zero otherwise, where $c=0$ for odd $n$ and $1$ for even $n$. The products of $j$ distinct coordinates are orthogonal eigenvectors with eigenvalue $(-1)^j(n-2j+c)$, by summing over the possible unchanged positions. They form a basis with multiplicities $\binom nj$. No eigenvalue vanishes.
+
+The span of the coordinate vectors of the winning vertices has identically zero quadratic form. Projection onto each of the positive and negative eigenspaces is injective on it. If $h=\lfloor n/2\rfloor$, the signed difference of their dimensions is
+$2\sum_{j=0}^h(-1)^j\binom nj=2(-1)^h\binom{n-1}h$ by Pascal's identity. Bounding the number of winners by the smaller dimension and using symmetry gives
+\[
+ \PP(|S|\le1)\ge b_h:=4^{-h}\binom{2h}h .
+\]
+Here $2\binom{n-1}h/2^n=b_h$ for both parities. For zero or one entry this holds with $b_0=1$. The ratio $b_{h+1}/b_h=(2h+1)/(2h+2)$ gives $b_h\ge1/(2\sqrt h)$ for $h\ge1$ by squaring and induction.
+
+Absorb coefficient signs. Whenever two entries $a,b$ have $a+b\le1$, condition on their relative sign and replace them by $a+b$ or $|a-b|$ with equal probabilities, dropping zeros. This gives a mixture of sign sums with the original law, preserving the expected squared norm. It terminates by length. If the terminal length $n\ge2$, the average coefficient exceeds $1/2$ by averaging all pairs. Thus $n<4V$ for terminal squared norm $V$. In every case $2h\le4V$. Jensen's inequality for $(1+8V)^{-1/2}$ proves the lemma.
+\end{proof}
+
+\begin{lemma}\label{gap}
+In a shortest violation $D=T-S_k>73/1000$.
+\end{lemma}
+\begin{proof}
+By stopping, $D>a_{k+1}$. Scale the remaining sum by $1/D$ and write $q=V_k/D^2$, $p_i=(a_i-S_k/k)/D$ for $i\le k$. Then
+\[
+ Q=q+\sum_{i=1}^k p_i^2=(2T/D-1)/k,\qquad d=(k-1)/k .
+\]
+If $D\le73/1000$ then $Q\ge13$. The all-positive row costs at most $(1-(1+8q)^{-1/2})/2$ by Lemma~\ref{window}. Every other threshold in scaled units is at least
+\[
+ 1+2a_k/D=Q+d+2p_k\ge Q+d-2\sqrt{d(Q-q)}\ge (Q-d)\sqrt{q/Q}.
+\]
+The first inequality uses $\sum p_i=0$. The second is Cauchy--Schwarz with squared lengths $Q$ and $4d+(Q-d)^2/Q$. For $q=0$ all other rows lose. Otherwise twice their total cost is at most
+$30e^{-(Q-3/2)/2}<(1+8Q)^{-1/2}$. Indeed $30^2\cdot105<e^{23/2}$ and the ratio decreases. The total is at most $1/2\le2^k C$.
+\end{proof}
+
+\section{Paying for gains on the same remaining signs}\label{loss}
+Lowther \cite[(13)--(14) and Lemma 17]{LowC} compares gains and losses on a common remainder and uses stopping to compare two tails. Hollom and Portier \cite[Lemma 3.3]{HP} pair rows to lower-bound inclusive tails. Barritz \cite[\S5]{Bar} uses compensation for the strict upper tail at $\sqrt2$. Here we charge several gains, possibly at unequal thresholds, to one loss by appending signs and invoking a different endpoint of the same induction.
+\begin{lemma}\label{append}
+Let $Y$ be a sign sum of variance $v$. For $r=2,3,4$ suppose that appending $r$ coefficients still gives a shorter list. Put $A=\sum_{i=1}^r g_i+(r-2)t$. If
+\[
+ A>0,\qquad A^2\ge (r-1)\left(4v+\sum_{i=1}^r(g_i+t)^2\right),
+ \quad\text{then}\quad
+ \sum_{i=1}^r\PP(Y>g_i)\le\PP(Y\ge t).
+\]
+\end{lemma}
+\begin{proof}
+Append $(g_i+t)/2$ and test at $A/2$. The probability is at most $2^{-r}$ by Keller--Klein for $r=2$ and minimality at $\sqrt{r-1}$ otherwise. This includes the zero list. The all-positive row costs $\PP(Y>-t)=1-\PP(Y\ge t)$, and the $r$ singleton rows have thresholds $g_i$. The budget for all rows together is one.
+\end{proof}
+
+\paragraph{A relative bound.}
+For a shorter sum $Y$ of variance one, put its coefficients in decreasing nonnegative order. For $g\ge t\ge0$ and $q>0$ we have
+\begin{equation}\label{pass}
+ (g-t/2)^2\ge(1+q)(1+t^2/4)
+ \ \Longrightarrow\ 
+ \PP(Y>g)\le 2U(\sqrt q)\PP(Y\ge t).
+\end{equation}
+Stop upon first reaching $t$, including time zero. Every gain hits. At a hit $y$ with spent squared norm $s$ the overshoot argument in Section~\ref{stop} gives $s\ge y(y-t)$, hence $y\le g$. In fact $g(g-t)\ge1$. Also
+\begin{align*}
+ (1+q)((g-y)^2-q(1-y(y-t)))
+ & =q\big((g-t/2)^2-(1+q)(1+t^2/4)\big)\\
+ &\quad+\big((1+q)(y-t/2)-(g-t/2)\big)^2 .
+\end{align*}
+The conditional gain thus costs at most $U(\sqrt q)$, including for zero remaining variance. By symmetry the conditional probability of finishing at or above $t$ is at least half. Average over the hits.
+
+\begin{proposition}\label{near}
+For $k=3,4$ put $m=k+4$. A shortest violation satisfies $S_m-2a_1<T$.
+\end{proposition}
+\begin{proof}
+Assume $S_m-2a_1\ge T$. Put $\sigma=\sqrt{V_m}$, $D_0=S_m-T$ and $L_i=D_0-2a_i$ for $i\le m$. All $L_i$ are nonnegative and nondecreasing. Expansion gives
+\[
+ 2D_0=\sum L_i+\sqrt{k(4\sigma^2+\sum L_i^2)} .
+\]
+Indeed the difference on the left after subtracting $\sum L_i$ is $(k+2)T-kS_m>0$ since $S_m\le\sqrt{k+4}$. At $\sigma=0$ every pair threshold $D_0-L_i-L_j$ is nonnegative by Cauchy--Schwarz, so only the empty and singleton rows can win. Their number $m+1$ is the budget.
+
+For $\sigma>0$ divide the remaining sum by $\sigma$ and call it $Y$. Write $x_i=L_i/\sigma$, $d=D_0/\sigma$. A row of size $j$ has threshold $g_I$ in these units, where
+\[
+ 0\le x_1\le\cdots\le x_m,\qquad
+ 2d=\sum x_i+\sqrt{k(4+\sum x_i^2)},\qquad
+ g_I=(j-1)d-\sum_{i\in I}x_i.
+\]
+The empty row costs at most one. Each singleton loses with probability $\PP(Y\ge x_i)$. Thus it suffices to check
+\begin{equation}\label{pay}
+ \sum_{|I|\ge2}\PP(Y>g_I)\le\sum_i\PP(Y\ge x_i).
+\end{equation}
+
+For a pair with coordinates $u,v$, write $R_0=4+\sum_{\rm others}x_i^2$. Twice its threshold equals the sum of the others plus
+\[
+ \sqrt{k(R_0+u^2+v^2)}-u-v\ge\sqrt{(k-2)R_0}
+\]
+by Cauchy--Schwarz. If $t=x_1\ge2$, every pair threshold is at least $(5t+\sqrt{4+5t^2})/2\ge7t/2$. If $t\le2$ and $M=x_m\ge64$, a pair containing $M$ has twice its threshold at least $\sqrt{2(4+M^2)}-M>24$, by eliminating just the other selected coordinate. A pair omitting $M$ has twice its threshold at least $M$. Further flips cannot decrease the threshold. In either case \eqref{pass} applies at $q=16$, and $512\bd(4)<1$, so the first loss suffices.
+
+\paragraph{The compact check.}
+For $0\le x_i\le64$ subdivide ordered intervals $[l_i,r_i]$. Set $R=4+\sum l_i^2$. For a pair $i,j$ take the larger of the following lower bounds for twice its threshold.
+\[
+ \sum_{h\ne i,j}l_h+\sqrt{(k-2)(R-l_i^2-l_j^2)},\qquad
+ \sum_{h\ne i,j}l_h+\sqrt{kR}-r_i-r_j .
+\]
+For $k=4$ each pair threshold is at least $\sqrt2$. For $k=3$ this also holds except possibly for the last two together. Indeed cancel one subtracted coordinate against a larger or equal unselected one, then eliminate the other subtracted term in the radical by Cauchy--Schwarz. For $j\ge3$ the linear coefficients of each $x_i$ in $g_I$ are nonnegative. Use the lower bound
+$(j-1)(\sqrt{kR}+\sum l_i)/2-\sum_{i=m-j+1}^m l_i$
+for all $\binom mj$ rows.
+
+Use $U$ at the lower thresholds, with the $\sqrt2$ improvement above. At a loss upper endpoint $r_i=0$ credit $1/2$, and for $r_i>0$ use the best applicable entry below, or zero, by symmetry and \cite[Theorem 1.3]{HP}.
+\[
+\begin{array}{c|ccccc}
+ r_i\text{ at most}&1/\sqrt7&1/\sqrt5&1/\sqrt3&2/\sqrt6&1\\ \hline
+ \PP(Y\ge r_i)\text{ at least}&1/4&29/128&3/16&1/8&7/64
+\end{array}
+\]
+Compare totals directly. Three further tests suffice when the direct comparison fails.
+\begin{enumerate}
+\item For $k=3$ disjoint pairs have thresholds summing to at least $2\sqrt3$ by the formula for $2d$. The pairs below $\sqrt3$ therefore form a star or a subgraph of a triangle. Indeed any edge missing the common vertex of two intersecting edges must complete their triangle. There are at most six such pairs. Cap pair prices at $1/16$ and add back only the six largest excesses.
+\item For $k=3$ let $a$ be the smallest lower pair threshold. Group the two smallest with another having lower threshold $x$. Whenever Lemma~\ref{append} applies to $(a,a,x)$ and $t=r_1$, remove these three costs and the first loss from the direct comparison. The auxiliary list is shorter by four.
+\item With $t=r_i$ no greater than any lower gain threshold $g$, the first $i$ losses supply $i$ copies of $\PP(Y\ge t)$. Charge at most one copy per gain by containment, improving this to $2U(\sqrt q)$ by \eqref{pass} if $q=(g(g-t)-1)/(1+t^2/4)>0$.
+\end{enumerate}
+The verifier \texttt{singleton.py} bisects the interval maximizing $(r_i-l_i)/(1+l_i)$ and tries every count of entries in either part. It rounds lower thresholds down in units $2^{-18}$. For $k=3$ it finds $583,20,11,196$ leaves in the stated order, with 219 splits. For $k=4$ the counts are $230,0,0,231$ with 70 splits. No box remains. This proves \eqref{pay}.
+\end{proof}
+
+\section{From sign patterns to Fourier bounds}\label{directions}
+A difficulty for Fourier estimates is that many cosines can approach $\pm1$ simultaneously. We use the same integer vector twice, first to count high sign patterns and then to control these peaks.
+
+\begin{lemma}[Weighted matching]\label{match}
+Let $w_i\ge0$ sum to one, with $w_i\le1/2$. For thresholds $t_1,\dots,t_r$ with $\sum w_i t_i\ge0$ and a symmetric variable $Y$,
+$\sum_i\PP(Y>t_i)\le r-1$.
+\end{lemma}
+\begin{proof}
+At fixed magnitude $y\ge0$, at least $2r-1$ wins on the two signs would require every $t_i<y$ and all but at most one $t_i<-y$. This contradicts the mean condition even when $y=0$. Average by symmetry.
+\end{proof}
+For head signs $\tau_i$ with $t_i=T-\langle a,\tau_i\rangle$, the condition follows from $\|\sum w_i\tau_i\|^2\le k$. For two equally weighted rows it also follows if at most $k+1$ positions are positive in both, by stopping. Barritz \cite[Lemma 6.1]{Bar} proves the uniform case. We allow unequal weights subject to the stated cap and mean condition.
+
+\paragraph{A projection bound.}
+Take a positive integer vector $d$ of length $m$ no longer than the coefficient list. Put $q=\|d\|^2$, $u=d/\sqrt q$ extended by zeros, $p=\langle a,u\rangle$. For $0\le H<T\sqrt q$, call a row high if its signed sum on $d$ exceeds $H$. Let $N$ be the high count. If the actual high rows together cost at most $N-s$ in row units, put $\delta=C-(N-s)2^{-m}$. With $b=H/\sqrt q$ and $D>0$, suppose that
+\begin{equation}\label{radius}
+  p_0=1-1/(2D),\qquad p_0T>b,\qquad
+  \bd\big((T-p_0 b)/\sqrt{1-p_0^2}\big)<\delta .
+\end{equation}
+Then a violation forces $\|a-u\|^2>1/D$. Indeed $p\ge p_0$ would imply that every low-row win requires $X_{a-pu}>T-pb$ using the original signs. The error variance is $1-p^2$. The normalized threshold increases for $pT>b$, and at $p=1$ no low-row win is possible. Thus \eqref{normal} pays for all low rows together, without any independence assumption on the error.
+
+The calculation in \texttt{directions.py} counts by convolution and tests \eqref{radius} for integer $D$ between 1 and 160. Many directions use $s=0$. For the others there are two rules.
+\begin{itemize}
+\item A high row whose running sign sums through position $j$ never exceed $\min(j,k+4)-2$ costs at most half for $k=3,4$ when $m\ge k+4$. Indeed the signed sum is at most $S_{k+4}-2a_1$ by summation by parts and Proposition~\ref{near}. Save $1/2$.
+\item Supply a matching of high rows. Permute positions within the classes of equal entries of $d$. If $r_i$ matched rows belong to an orbit of size $M_i$, averaging Lemma~\ref{match} gives $\sum_i r_i L_i\ge1$ for the mean losses $L_i$ in those orbits. Thus save $\min_{r_i>0} M_i/r_i$. The program checks the high scores, weights and mean condition for each matching.
+\end{itemize}
+For example, with $k=3$ and $d=1^{17}$ take $H=5$ and weights $(2,2,1,1,1)/7$. The first two rows each flip five units, disjointly. Of the seven remaining units, assign two to each pair of light rows and the last to all three. Each row flips five. The squared norm of the average is $145/49<3$. The high count exceeds the budget by 1210, while $\binom{17}{5}/5=1237.6$ is saved.
+
+Keller and Klein \cite[\S4, proof of Proposition 4.2, (44)--(47)]{KK} give the equivalent unshifted cosine bound and the lower estimate before the first zero. For the use of distance to the integer lattice to control a cosine product, see Rudelson and Vershynin \cite[proof of Theorem 4.2, (4.6)]{RV}. Here we use the separation from a \emph{specified} integer direction established by counting its high rows. This gives a bound throughout a band around $\pi\sqrt q$.
+
+\begin{lemma}[A bound around a frequency]\label{phase}
+Let $\|a\|_2=1$ and let $d$ be a nonzero integer vector, padded with zeros to the length of $a$. Put $q=\|d\|_2^2$ and $u=d/\sqrt q$. Suppose that $D>0$ and
+\[
+                   \|a-u\|_2^2\ge 1/D .
+\]
+Let $W>0$ and $0<z<\pi$ with $|Wa_i-\pi d_i|\le z$ for every $i$, including the padded positions. Put $\rho=\min(1/2,-\log|\cos z|/z^2)$ with the infinite term omitted. Then
+\[
+ \left|\prod_i\cos(Wa_i)\right|
+ \le \exp\left(-\rho\left[(W-\pi\sqrt q)^2+W\pi\sqrt q/D\right]\right).
+\]
+\end{lemma}
+\begin{proof}
+The function $\log|\cos x|$ is concave in $x^2$ on each strip of constant sign for $x>0$. Its second derivative in $x^2$ is $(\sin x\cos x-x)/(4x^3\cos^2 x)\le0$. Thus $\log|\cos x|/x^2$ decreases from $-1/2$ up to $\pi/2$ and increases thereafter to zero at $\pi$. This gives $|\cos x|\le e^{-\rho x^2}$ for $|x|\le z$, including zeros of cosine. Apply this scalar inequality to $Wa_i-\pi d_i$. Since $d_i$ is integral, the absolute cosines are unchanged. Now use
+\[
+ \|Wa-\pi d\|^2=(W-\pi\sqrt q)^2+W\pi\sqrt q\,\|a-u\|^2
+ \ge (W-\pi\sqrt q)^2+W\pi\sqrt q/D .
+\]
+\end{proof}
+
+\paragraph{The spectral test.}
+Put $P=6$ for $k=2$ and $P=5$ otherwise, $\omega=2\pi/(PT)$. For each supplied vector $c_1,\ldots,c_{46}$ in millionths, construct $c_0$ so that
+$P_c(\theta)=c_0+\sum_{j=1}^{46}c_j\cos(j\theta)$
+is nonnegative on $[0,\pi]$ and at least one on $[2\pi/P,\pi]$. Test the mesh $\pi i/6000$, adding to $c_0$ an allowance
+\[
+ \frac{9.87}{8\cdot6000^2}\sum_{j=1}^{46}j^2|c_j|
+\]
+for the maximum deviation from any chord, by the second derivative bound. Both band endpoints are mesh points. By evenness and periodicity the first possible missed tail is beyond $(P-1)T$. Its two-sided probability is at most $2e^{-24}<10^{-9}$. Consequently a box is settled if
+\begin{equation}\label{trig}
+ c_0+\sum_{j=1}^{46}c_j\prod_i\cos(j\omega a_i)+10^{-9}\le 2C
+\end{equation}
+for every candidate shortest violation in the box, by independence and symmetry.
+
+\paragraph{Enclosing the products.}
+For $W=j\omega$ subtract $\lambda a_i^2$ from each log magnitude and add $\lambda$ back to the sum. On an interval of constant sign, a tangent in the squared coordinate bounds the adjusted function above, and the endpoint minimum bounds it below. On a cell of width $1/1000$ containing a zero use both signs and magnitude at most $W/1000$ by the mean value theorem. For the unrestricted tail with coefficient cap $c>0$ and squared norm $v$, use only the scalar cosine inequality in the proof of Lemma~\ref{phase}. It requires no separation. Take its rate at $z=Wc$ if $z<\pi$, and rate zero otherwise. Thus the unadjusted log is at most $-\rho W^2v$. For $z<\pi/2$ it is at least $v\log(\cos z)/c^2$ and the product is positive. These adjusted bounds are affine in $v$, so two endpoints suffice.
+
+Keep separate upper bounds for positive and negative magnitudes. For each factor choose the larger upper log. To change the product sign pay the smallest available difference between the two bounds, since any odd number of changes costs at least that much. If no change is possible use the lower log bound to price the opposite signed product. Zeros are covered by the two-sign case. Optimize over the given slopes. For each reference direction the high-row estimate and \eqref{radius} force strict separation for the putative shortest violation. Hence we may further apply Lemma~\ref{phase} to that vector whenever the angular tests pass. For a negative coefficient use an upper bound on the negated product. This supplies an upper bound for each signed term in \eqref{trig}.
+
+\paragraph{Related Fourier estimates.}
+Fang and Huang \cite[Lemmas 2.2--2.4 and \S3]{FH} bound a positive-part expectation using cosines and suggest higher-degree majorants for average Hamming distance at density $1/16$. For that problem, Koegler \cite[Lemmas 3.1, 7.2 and \S\S7--8]{Koe} combines trigonometric majorants, concavity in squared coordinates, grouping of small coefficients and subdivision. Henry \cite[\S\S3--5]{Hen} gives the same second derivative of the log-cosine as in Lemma~\ref{phase} after rescaling, together with dual bounds and sign-parity optimization. In a different problem on Boolean functions, Javanmard, Mirrokni and Woodruff \cite[Appendices I.3--I.4]{JMW} use concavity on a negative cosine lobe and a multiplier for a fourth-power sum. We use a multiplier for the squared norm. Our majorants bound a strict tail, using the same direction for the row count and the frequency estimate. We use no computations from these works.
+
+\section{Exhaustion of the remaining region}\label{cover}
+Dvo\v{r}\'ak and Klein \cite[\S3.3.2]{DK} obtain recursive lower bounds by conditioning on the largest coefficient. Hollom and Portier \cite[\S\S2--3, Lemmas 3.3--3.4]{HP} use subdivision, pairing and neighborhoods of exceptional vectors for lower bounds. Here we condition on leading signs and bound the total cost of their rows from above.
+
+Mark the $n$ coefficients at least $c=0.160$ for $k=2$ or $c=0.125$ for $k=3,4$. Start with $n=0,\ldots,\lfloor c^{-2}\rfloor$ and the marked positions in $[c,1]$. Keep an interval for the squared norm of the unmarked tail, initially $[0,1]$. If the coordinate intervals are $[l_i,r_i]$, intersect the variance range with
+$[1-\sum r_i^2,1-\sum l_i^2]$. Discard empty boxes and boxes ruled out by stopping, Lemma~\ref{gap} or Proposition~\ref{near}. In addition to the spectral test we use the following conditional estimates.
+
+\paragraph{Leading heads.}
+For a head of length $k$ the all-positive cost is bounded by
+$(1-D/\sqrt{D^2+8V_k})/2$ as in Lemma~\ref{gap}. Decrease $D$ and increase $V_k$ only after applying the central bound. Price the other rows by $U$.
+
+At $h=k+3$ charge one for the empty row. The last two singleton thresholds sum to $2(T-S_{k+1})>0$. Reflect the remaining sum for one of these rows. Their winning events are then disjoint, so the two cost at most one together. Let $L$ be a lower bound for the last threshold, the smaller of the two. For $L<0$ charge one, even at zero residual variance. For $L\ge0$ charge twice the scalar price at $L$, which vanishes at zero variance even when $L=0$. For $i<h$ one has $t_{\{i\}}\ge a_i-a_h$. Also
+$t_{\{1\}}\ge T-(h-2)\sqrt{(1-V_h)/h}$
+by $a_1\ge S_h/h$. Use $U$ or, for a positive threshold dominating the remaining coefficient cap, the central bound above with the singleton threshold in place of $D$. For $k>2$ the first singleton dominates $a_{h+1}$ by Proposition~\ref{near}. Other rows use the scalar bound.
+
+\paragraph{General heads.}
+For $k\le n\le14$ use all marked positions. For any head a lower bound for a row threshold subtracts from $T$ an upper bound for the sum of the positive positions $J$ and adds the flipped lower endpoints. Bound the positive sum by the sum of upper endpoints, by the leading-sum bounds with extra upper endpoints as needed or, given a squared norm upper bound $B_0$ for those positions, by
+\[
+ \sqrt{|J|B_0},\qquad
+ \frac{B_0+\sum_{i\in J}p_i(z-p_i)}{z},
+ \qquad p_i=\min(r_i,\max(l_i,z/2)),\quad z>0 .
+\]
+The latter follows by maximizing $zx-x^2$ on each interval. We use $z=l_i+r_i$. Equal intervals may be grouped by numbers of flips with binomial multiplicities.
+
+Barritz \cite[Proposition 7.1]{Bar} averages over partitions of the entire head, using $pT-(p-2)S_n\ge0$ for $p$ blocks. Here we allow fixed positive positions and use a sufficient norm condition. The alternative count by signed steps below is related to \cite[\S2.2]{Bar}.
+
+Sum the scalar costs. To improve one layer, take integers $f\ge0$, $j\ge1$, $p\ge2$ with $n=f+pj$. Keep $f$ designated positions positive and partition the other $pj$ positions into $p$ groups of size $j$. Flip one group per row. The weights $1/p$ are at most $1/2$ and the mean sign vector has squared norm $f+pj(1-2/p)^2$. If this is at most $k$, Lemma~\ref{match} bounds the total for these $p$ rows by $p-1$. Under a uniform permutation of the free positions each group becomes a uniform $j$-subset. Averaging therefore bounds the whole layer by $(1-1/p)\binom{pj}j$. For two disjoint flip sets it suffices that at most $k+1$ positions remain positive in both. This also permits matching distinct pairs to unused disjoint singletons for $k=2,n=6$.
+
+Alternatively, at remaining magnitude $y\ge0$ count wins on $y,-y$ over all lower thresholds. Each negative threshold $t$ contributes two at zero and drops by one at $|t|$. Each $t\ge0$ adds one just above $t$. Process drops first at shared knots. Take the increasing running maximum. Each upward jump at $x$ costs at most its height times $2\PP(Y>x)$ for the unscaled remaining sum $Y$. Apply the scalar prices to this staircase and compare with twice the budget.
+
+\paragraph{Coverage.}
+If no bound succeeds, cut the variance range at an interior point or split a coordinate interval, visiting all possible multiplicities in the upper and lower subintervals. Both parts are closed. A failure to close or split aborts verification. The counts from \texttt{cover.cpp} follow. Conditional leaves include both leading-head tests. The remaining leaves are exclusions.
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+$k$ & Roots & Polynomials & Nodes & Splits & Spectral & Conditional\\
+\midrule
+2 &40&20&83\,032&25\,435&28\,610&24\,095\\
+3 &65&65&1\,711\,048&501\,613&797\,100&369\,545\\
+4 &65&50&921\,206&248\,322&455\,236&188\,072\\
+\bottomrule
+\end{tabular}
+\end{center}
+No root has an unresolved branch. Every finite coefficient list belongs to some root, irrespective of the number of unmarked entries. A shortest violation is therefore impossible. This proves Theorem~\ref{main}.
+
+\section{Verification and scope}
+In the companion source archive, install the dependency as described in \texttt{README.md} and run \texttt{python3 -I -B proof.py --audit}. The only supplied numerical witnesses for \eqref{trig} are the three files \texttt{cos2.txt}, \texttt{cos3.txt}, \texttt{cos4.txt}. Each row contains 46 integers. The verifier reconstructs the constant terms, projection bounds and all subdivisions. The polynomial search and earlier proof are unnecessary for verification. The specification in \texttt{CHECKER.md} records cut rules, rounding, ranges and the independent tests. Python integers and rational arithmetic, Arb enclosures and checked integer inequalities decide the bounds. The external calculation and the three cited probability inequalities are part of the proof.
+
+The full offline replay on Linux x86-64 used a separate two-part archive with the Lean runtime and the command \texttt{python3 -I -B replay.py}. Both the offline replay and the public numerical check generate tables at 160 bits and then at 224 bits. The second pass checks every accepted spectral inequality by a second signed calculation, taking maxima over the two possible intermediate signs after each factor, with a separate integer test of the angular conditions. The two calculations share the table generator and use the same subdivision and nonspectral rules. A further run with undefined-behavior instrumentation gave the same counts.
+
+Lean 4 checks the strict cube-count statement, the witnesses, the simultaneous reduction, the three-sign instance of Lemma~\ref{append} and other components. In particular \texttt{HP.jointReduction} has three remaining region hypotheses. The mathematical reductions and executed calculations above discharge these on paper and by computer. The replay does not construct kernel proofs of the regions. No claim of a complete Lean proof is made.
+
+\subsection*{Contributions and use of artificial intelligence}
+Connor Nichols chose the problem, directed the research, set verification standards and reviewed outputs at earlier checkpoints. OpenAI ChatGPT generated the proof strategy and mathematical arguments in Sections~2--6, including the simultaneous induction, the comparison of gains and losses, and the spectral bounds, drawing on the cited prior work. It also generated the programs, certificates, Lean formalizations and manuscript drafts. The author identifies the original system as GPT-6.3 Astra. He reports that Anthropic Claude (Opus 5.5) checked references, reran the earlier certificates and negative controls in a separate environment with matching counts, and found no violation in a randomized search. Those checks concern version 1 only. There has been no human mathematical audit or peer review.
+
+\paragraph{Acknowledgment.}
+An independent AI audit of version 2 identified a zero-variance charge error, two missing hypotheses and two presentation issues. All five were corrected in version 2.1 using ChatGPT under the author's direction.
+
+\subsection*{Availability and declarations}
+The source archive \texttt{Strict-Tails-Source-v2.2.zip} contains the numerical checker, its witnesses and the partial Lean sources. The release also includes checksums and a replay log. The compiled dependencies and offline runtime are separate from the public files.
+
+\noindent{\small\releaseURL}\par
+
+\noindent The author received no funding and declares no competing interests.
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{3pt plus 1pt minus 1pt}
+\bibitem{Bar}
+R. Barritz, \emph{Aggregate head layers for the strict $\sqrt2$ Rademacher upper tail}, preprint, 15 September 2026, updated 17 September. Revised as \emph{Coefficient regimes and tail compensation for Rademacher sums at $\sqrt2$}, 10 October 2026. \href{https://hexagonmath.org/2612.03467v1}{Hexagon 2612.03467v1}, 17 December 2026.
+
+\bibitem{BD}
+V. K. Bentkus and D. Dzindzalieta, \emph{A tight Gaussian bound for weighted sums of Rademacher random variables}, Bernoulli \textbf{21} (2015), no.~2, 1231--1237. \href{https://doi.org/10.3150/14-BEJ603}{doi:10.3150/14-BEJ603}.
+
+\bibitem{DK}
+V. Dvo\v{r}\'ak and O. Klein, \emph{Probability mass of Rademacher sums beyond one standard deviation}, SIAM J. Discrete Math. \textbf{36} (2022), 2393--2410. \href{https://doi.org/10.1137/21M1428212}{doi:10.1137/21M1428212}. \href{https://arxiv.org/abs/2104.10005v4}{arXiv:2104.10005v4}.
+
+\bibitem{DJS}
+D. Dzindzalieta, T. Ju\v{s}kevi\v{c}ius and M. \v{S}ileikis, \emph{Optimal probability inequalities for random walks related to problems in extremal combinatorics}, SIAM J. Discrete Math. \textbf{26} (2012), 828--837. \href{https://doi.org/10.1137/110834913}{doi:10.1137/110834913}. \href{https://arxiv.org/abs/1111.6332v2}{arXiv:1111.6332v2}.
+
+\bibitem{Ed}
+D. Edelman, \emph{Worst-case nonparametric bounds for the Student T-statistic}, 2025. \href{https://arxiv.org/abs/2508.13226v1}{arXiv:2508.13226v1} and \href{https://arxiv.org/abs/2508.13226v2}{v2}.
+
+\bibitem{FH}
+Y. Fang and H. Huang, \emph{Average pairwise Hamming distance of a subset in a hypercube}, 29 October 2026. \href{https://arxiv.org/abs/2610.40486}{arXiv:2610.40486}.
+
+\bibitem{Hen}
+K. Henry, \emph{Subcube optimality for the Ahlswede--Katona average Hamming distance problem at density $1/16$ and a proof of Fang--Huang Conjecture 3.1}, preprint, 12 December 2026. \href{https://aixiv.online/abs/2612.03919}{aiXiv index 2612.03919}.
+
+\bibitem{HP}
+L. Hollom and J. Portier, \emph{Tight anti-concentration of Rademacher sums}, Random Structures Algorithms \textbf{67} (2025), no.~1, e70024. \href{https://doi.org/10.1002/rsa.70024}{doi:10.1002/rsa.70024}.
+
+\bibitem{HKP}
+H. Huang, O. Klurman and C. Pohoata, \emph{On subsets of the hypercube with prescribed Hamming distances}, J. Combin. Theory Ser.~A \textbf{171} (2020), 105156. \href{https://doi.org/10.1016/j.jcta.2019.105156}{doi:10.1016/j.jcta.2019.105156}. \href{https://arxiv.org/abs/1812.05989}{arXiv:1812.05989}.
+
+\bibitem{JMW}
+A. Javanmard, V. Mirrokni and D. P. Woodruff, \emph{A proof of the symmetric $q$-stability conjecture for Boolean functions on $[1/2,9]$}, 7 December 2026. \href{https://arxiv.org/abs/2612.11578}{arXiv:2612.11578}.
+
+\bibitem{KK}
+N. Keller and O. Klein, \emph{Proof of Tomaszewski's conjecture on randomly signed sums}, Adv. Math. \textbf{407} (2022), 108558. \href{https://doi.org/10.1016/j.aim.2022.108558}{doi:10.1016/j.aim.2022.108558}. \href{https://arxiv.org/abs/2006.16834v4}{arXiv:2006.16834v4}.
+
+\bibitem{Kleitman}
+D. J. Kleitman, \emph{On a combinatorial conjecture of Erd\H{o}s}, J. Combin. Theory \textbf{1} (1966), 209--214. \href{https://doi.org/10.1016/S0021-9800(66)80027-3}{doi:10.1016/S0021-9800(66)80027-3}.
+
+\bibitem{Koe}
+M. Koegler, \emph{The Fang--Huang conjecture and the average Hamming distance of sets of density $1/16$}, preprint, version 2, 7 December 2026. \href{https://aixiv.online/abs/2612.02600}{aiXiv index 2612.02600}.
+
+\bibitem{LowC}
+G. Lowther, \href{https://almostsuremath.com/2023/10/08/rademacher-concentration-inequalities/}{\emph{Rademacher concentration inequalities}}, Almost Sure, 8 October 2023.
+
+\bibitem{LowT}
+G. Lowther, \href{https://almostsuremath.com/2023/10/21/tomaszewskis-conjecture/}{\emph{Tomaszewski's conjecture}}, Almost Sure, 21 October 2023.
+
+\bibitem{Pin}
+I. Pinelis, \emph{On the supremum of the tails of normalized sums of independent Rademacher random variables}, Statist. Probab. Lett. \textbf{99} (2015), 131--134. \href{https://doi.org/10.1016/j.spl.2015.01.010}{doi:10.1016/j.spl.2015.01.010}. \href{https://arxiv.org/abs/1204.1761}{arXiv:1204.1761}.
+
+\bibitem{Com}
+I. Pinelis, \emph{Comment on \lq\lq Worst-case nonparametric bounds for the Student T-statistic'', arXiv:2508.13226}, 2025. \href{https://arxiv.org/abs/2509.02410v3}{arXiv:2509.02410v3}.
+
+\bibitem{RV}
+M. Rudelson and R. Vershynin, \emph{Non-asymptotic theory of random matrices: extreme singular values}, Proc. Int. Congr. Math., Hyderabad, vol.~III (2010), 1576--1602. \href{https://arxiv.org/abs/1003.2990v2}{arXiv:1003.2990v2}.
+\end{thebibliography}
+\end{document}

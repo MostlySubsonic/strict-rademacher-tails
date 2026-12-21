@@ -1,0 +1,14 @@
+HP.lastTwoCharge (xs : List ℝ) (a b L c : ℝ) (h : 0 ≤ a + b) (ha : L ≤ a) (hb : L ≤ b)
+  (scalar : 0 ≤ L → avg xs (win L) 0 ≤ c) : avg xs (win a) 0 + avg xs (win b) 0 ≤ if L < 0 then 1 else 2 * c
+HP.zeroPrice (xs : List ℝ) (e : energy xs = 0) (L : ℝ) : avg xs (win L) 0 = if L < 0 then 1 else 0
+HP.phaseDistance {ι : Type} (s : Finset ι) (a u : ι → ℝ) (W R D : ℝ) (ha : ∑ i ∈ s, a i ^ 2 = 1)
+  (hu : ∑ i ∈ s, u i ^ 2 = 1) (hw : 0 < W) (hr : 0 < R) (_hd : 0 < D) (sep : 1 / D ≤ ∑ i ∈ s, (a i - u i) ^ 2) :
+  (W - R) ^ 2 + W * R / D ≤ ∑ i ∈ s, (W * a i - R * u i) ^ 2
+HP.groupWeight (p : ℕ) (hp : 2 ≤ p) : 0 < 1 / ↑p ∧ 1 / ↑p ≤ 1 / 2 ∧ ↑p * (1 / ↑p) = 1
+HP.groupCost {ι : Type} (s : Finset ι) (t : ι → ℝ) (xs : List ℝ) (hp : 2 ≤ s.card) (mean : 0 ≤ ∑ i ∈ s, t i) :
+  ∑ i ∈ s, avg xs (win (t i)) 0 ≤ ↑s.card - 1
+'HP.lastTwoCharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HP.zeroPrice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HP.phaseDistance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HP.groupWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HP.groupCost' depends on axioms: [propext, Classical.choice, Quot.sound]

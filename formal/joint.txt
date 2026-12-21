@@ -1,0 +1,7 @@
+HP.jointReduction (h₂ : Region 2 (1 / 8)) (h₃ : Region 3 (1 / 16)) (h₄ : Region 4 (9 / 256)) : Conjecture61
+'HP.jointReduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+HP.threeForOne (xs : List ℝ) (a x t : ℝ) (he : energy xs = 1) (hp : 0 < 2 * a + x + t)
+  (hq : 2 * (2 * (a + t) ^ 2 + (x + t) ^ 2 + 4) ≤ (2 * a + x + t) ^ 2)
+  (ih : ScaleBound 2 (1 / 8) ((a + t) / 2 :: (a + t) / 2 :: (x + t) / 2 :: xs)) :
+  2 * avg xs (win a) 0 + avg xs (win x) 0 ≤ avg xs (ge t) 0
+'HP.threeForOne' depends on axioms: [propext, Classical.choice, Quot.sound]
