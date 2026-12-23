@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 type: software
-message: "Please cite the accompanying preprint for the mathematical result and identify version 2.2 when reporting computational checks."
+message: "Please cite the accompanying preprint for the mathematical result and identify version 2.3 when reporting computational checks."
 title: "Verification software for Sharp strict tails of Rademacher sums by simultaneous induction"
-version: "2.2"
+version: "2.3"
 authors:
   - family-names: Nichols
     given-names: Connor
@@ -10,7 +10,7 @@ authors:
     orcid: "https://orcid.org/0009-0009-0445-5006"
     email: "connornichols@pm.me"
 repository-code: "https://github.com/MostlySubsonic/strict-rademacher-tails"
-url: "https://github.com/MostlySubsonic/strict-rademacher-tails/releases/tag/v2.2"
+url: "https://github.com/MostlySubsonic/strict-rademacher-tails/releases/tag/v2.3"
 preferred-citation:
   type: unpublished
   title: "Sharp strict tails of Rademacher sums by simultaneous induction"
@@ -19,5 +19,5 @@ preferred-citation:
       given-names: Connor
       orcid: "https://orcid.org/0009-0009-0445-5006"
   year: 2026
-  version: "2.2"
-  url: "https://github.com/MostlySubsonic/strict-rademacher-tails/releases/download/v2.2/Strict-Tails-v2.2.pdf"
+  version: "2.3"
+  url: "https://github.com/MostlySubsonic/strict-rademacher-tails/releases/download/v2.3/Strict-Tails-v2.3.pdf"

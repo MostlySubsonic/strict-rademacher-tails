@@ -1,6 +1,6 @@
 # Independent checker specification
 
-[Proven] The mathematical rules and notation are in paper/Strict-Tails-v2.2.tex. [Computed] The two exhaustive traversals below have no outstanding box. A reimplementation can choose different cuts, rounding, filters or lists of sufficient tests if it proves coverage and every accepted leaf. This specification gives the actual choices to reproduce the supplied totals. No stored cut sequence is trusted.
+[Proven] The mathematical rules and notation are in paper/Strict-Tails-v2.3.tex. [Computed] The two exhaustive traversals below have no outstanding box. A reimplementation can choose different cuts, rounding, filters or lists of sufficient tests if it proves coverage and every accepted leaf. This specification gives the actual choices to reproduce the supplied totals. No stored cut sequence is trusted.
 
 ## 1. Probabilities and rounding
 

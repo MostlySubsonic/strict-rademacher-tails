@@ -1,6 +1,6 @@
 # Formal scope
 
-Version 2.2 carries the 29 Lean modules and all pinned statements over from v2.1 unchanged. The interval extension in §1 is a paper corollary. It does not appear as a new Lean target.
+Versions 2.2 and 2.3 carry the 29 Lean modules and all pinned statements over from v2.1 unchanged. The interval extension in §1 is a paper corollary. It does not appear as a new Lean target.
 
 [Proven in Lean] Specification.target defines the supremum using Fin n → Bool, real coefficients with energy exactly one and a strict comparison. The equality to HP.Conjecture61 is definitional. The same independent expression rejects mutation to a non-strict event or replacement of 9/256 by 8/256. A false hit count including a tie is rejected separately. The 28 v2 source modules, including Joint, are unchanged. Replay rebuilds them and the new Repairs module. The historical conditional cover combinators do not supply the three regions.
 

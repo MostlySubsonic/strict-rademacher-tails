@@ -1,4 +1,4 @@
-# Claim registry · version 2.2
+# Claim registry · version 2.3
 
 Section numbers refer to the article. [Proven] denotes a mathematical argument. [Computed] identifies executed checks. The universal claim uses both.
 
@@ -6,6 +6,7 @@ Section numbers refer to the article. [Proven] denotes a mathematical argument. 
 |---|---|---|
 | [Proven] | Atoms at the threshold never win. Equal vectors give the lower bounds. | Article §1, Specification.lean, Witness.lean and exact controls |
 | [Proven] | On $[2,3/\sqrt2)$ the supremum is $9/256$. The eight one-minus rows tie at the excluded right endpoint. | §1, Theorem 1 at 2, monotonicity, the eight-sign witness and review/plateau.py. The right-endpoint supremum is not asserted. |
+| [Proven] | The inclusive suprema are $1/8$ at $\sqrt3$ and $1/16$ at 2. | §1, Theorem 1 with $t$ increasing to each endpoint, and the vectors with three and four equal coefficients. The second derivation, from published bounds on level-one Fourier weight, supplies no premise. |
 | [Proven] | Three simultaneous shorter-list regions suffice. | §§1–2, Lemma 2 and HP.jointReduction with the regions as explicit premises |
 | [Proven] | The central estimate and uniform leading gap .073 hold. | §3, Lemmas 3–4 and scalar checks in tables.py |
 | [Proven] | Three gains can be paid by one inclusive loss under the squared inequality. | §4, Lemma 5 and HP.threeForOne with its shorter-list premise |
